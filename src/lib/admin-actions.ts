@@ -49,7 +49,9 @@ export async function saveNode(form: FormData) {
 
 export async function deleteNode(form: FormData) {
   await requireAdmin();
-  const [gone] = await db.delete(nodes).where(eq(nodes.id, Number(form.get('id')))).returning();
+  const id = Number(form.get('id'));
+  if (!Number.isInteger(id)) return;
+  const [gone] = await db.delete(nodes).where(eq(nodes.id, id)).returning();
   if (gone) await audit('node.delete', `${gone.hub}: ${gone.title}`);
   refresh();
 }
@@ -58,6 +60,7 @@ export async function deleteNode(form: FormData) {
 export async function moveNode(form: FormData) {
   await requireAdmin();
   const id = Number(form.get('id')), dir = form.get('dir') === 'up' ? -1 : 1;
+  if (!Number.isInteger(id)) return;
   const me = await db.query.nodes.findFirst({ where: eq(nodes.id, id) });
   if (!me) return;
   const siblings = await db.select().from(nodes).where(eq(nodes.hub, me.hub)).orderBy(nodes.position, nodes.id);

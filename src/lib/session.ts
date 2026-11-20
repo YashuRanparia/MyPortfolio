@@ -21,6 +21,10 @@ export async function verifyToken(token?: string): Promise<Claims | null> {
   }
 }
 
+// Same attributes for set and clear: browsers reject a __Host- cookie update that lacks Secure,
+// so a bare cookies().delete(name) silently fails to log out in production.
+const attrs = () => ({ httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict' as const, path: '/' });
+
 export async function startSession(id: number, version: number) {
   const token = await new SignJWT({ v: version })
     .setProtectedHeader({ alg: 'HS256' })
@@ -28,11 +32,9 @@ export async function startSession(id: number, version: number) {
     .setIssuedAt()
     .setExpirationTime(`${TTL}s`)
     .sign(key());
-  (await cookies()).set(COOKIE, token, {
-    httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict', path: '/', maxAge: TTL,
-  });
+  (await cookies()).set(COOKIE, token, { ...attrs(), maxAge: TTL });
 }
 
 export async function endSession() {
-  (await cookies()).delete(COOKIE);
+  (await cookies()).set(COOKIE, '', { ...attrs(), maxAge: 0 });
 }

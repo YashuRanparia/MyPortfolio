@@ -21,7 +21,7 @@ function NodeForm({ hub, node, color }: { hub: Hub; node?: Node; color: string }
       <label>Title<input name="title" required maxLength={120} defaultValue={node?.title} placeholder={h.title} /></label>
       <label>Summary<input name="summary" maxLength={300} defaultValue={node?.summary} placeholder={h.summary} /></label>
       <label>Details <small>(Markdown: **bold**, lists, [links](https://…))</small><textarea name="body" rows={8} defaultValue={node?.body} /></label>
-      <label>Link<input name="url" defaultValue={node?.url} placeholder={h.url} /></label>
+      <label>Link<input name="url" defaultValue={node?.url} placeholder={h.url} pattern="(https?://|mailto:).*" title="Must start with http://, https:// or mailto:" /></label>
       <label>Tags<input name="tags" defaultValue={node?.tags.join(', ')} placeholder={h.tags} /></label>
       <label>Image<Upload name="imageUrl" defaultValue={node?.imageUrl} /></label>
       <label className="row"><input type="checkbox" name="published" defaultChecked={node?.published ?? true} /> Published</label>
@@ -48,7 +48,10 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
           <summary><span className="grip" draggable title="Drag to reorder">⋮⋮</span> {n.title} {!n.published && <em>(draft)</em>}</summary>
           <NodeForm hub={hub as Hub} node={n} color={color} />
           <div className="row">
-            <form action={moveNode}><input type="hidden" name="id" value={n.id} /><button name="dir" value="up" className="ghost">↑</button><button name="dir" value="down" className="ghost">↓</button></form>
+            {/* A hidden input per direction: the clicked button's own name/value is not sent with server actions. */}
+            {(['up', 'down'] as const).map((dir) => (
+              <form key={dir} action={moveNode}><input type="hidden" name="id" value={n.id} /><input type="hidden" name="dir" value={dir} /><button className="ghost" aria-label={`Move ${dir}`}>{dir === 'up' ? '↑' : '↓'}</button></form>
+            ))}
             <form action={deleteNode}><input type="hidden" name="id" value={n.id} /><button className="danger">Delete</button></form>
           </div>
         </details>

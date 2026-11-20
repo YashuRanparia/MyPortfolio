@@ -25,7 +25,7 @@ export default function Upload({ name, defaultValue = '', accept = 'image/*' }: 
 
   return (
     <div className="upload">
-      <input name={name} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://… or upload" />
+      <input name={name} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://… or upload" pattern="https://.*" title="Must start with https://" />
       <input type="file" accept={accept} onChange={(e) => onFile(e.target.files?.[0])} disabled={busy} />
       {busy && <small>Uploading…</small>}{err && <small className="err">{err}</small>}
     </div>

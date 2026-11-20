@@ -12,7 +12,7 @@ export default async function Dashboard() {
     <>
       <h1>Dashboard</h1>
       <div className="grid">
-        {HUBS.map((h) => <Link key={h} href={`/admin/nodes/${h}`} className="card"><h2>{h}</h2><p>{count[h] ?? 0} stars</p></Link>)}
+        {HUBS.map((h) => <Link key={h} href={`/admin/nodes/${h}`} className="card"><h2>{h}</h2><p>{count[h] ?? 0} {count[h] === 1 ? 'star' : 'stars'}</p></Link>)}
       </div>
     </>
   );
