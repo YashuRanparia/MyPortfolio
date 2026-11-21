@@ -20,14 +20,14 @@ body:has(.mp){overflow:auto;height:auto;background:#0c0e14}
 .mp-cur.big{width:70px;height:70px;margin:-35px 0 0 -35px;background:#fff}
 @media (pointer:fine){.mp-cur{display:block}}
 
-.mp-bar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:18px 28px}
+.mp-bar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:max(18px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) 18px max(28px,env(safe-area-inset-left))}
 .mp-mono{font:700 1rem var(--mp-sans);text-decoration:none;border:1.5px solid var(--mp-ink);border-radius:50%;width:42px;height:42px;display:grid;place-items:center;background:#0c0e1499;backdrop-filter:blur(6px)}
 .mp-cap{font:italic 1.25rem var(--mp-serif);color:var(--mp-ink);transition:opacity .35s}
 .mp-cap.fade{opacity:0}
 .mp-pill{font:500 .88rem var(--mp-sans);text-decoration:none;padding:9px 18px;border-radius:30px;background:var(--mp-ink);color:#111!important;transition:.2s}
 .mp-pill:hover{background:var(--mp-a)}
 
-.mp section{position:relative;min-height:100vh;padding:130px 8vw 90px;display:flex;flex-direction:column;justify-content:center}
+.mp section{position:relative;min-height:100vh;min-height:100svh;padding:130px max(8vw,env(safe-area-inset-right)) 90px max(8vw,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:center}
 .mp .mp-side>*{max-width:min(660px,100%)}
 .mp-hero{justify-content:flex-end!important;padding-bottom:9vh!important}
 .mp-role{font:500 .85rem var(--mp-sans);letter-spacing:.22em;text-transform:uppercase;color:var(--mp-a)!important;margin-bottom:14px}
@@ -49,6 +49,18 @@ body:has(.mp){overflow:auto;height:auto;background:#0c0e14}
 .mp .md{color:#d6d2dc}
 .mp .md a{color:var(--mp-a)}
 
+/* long lists: hidden extras, show-more button, tag filter */
+.mp [hidden]{display:none!important}
+.mp-more{display:block;margin:22px auto 0;grid-column:1/-1;justify-self:center;padding:11px 26px;border-radius:40px;border:1px solid var(--mp-ink);background:#0c0e14b3;color:var(--mp-ink);font:500 .92rem var(--mp-sans);cursor:pointer;backdrop-filter:blur(8px);transition:.25s}
+.mp-more:hover{background:var(--mp-ink);color:#111}
+.mp-rows .mp-more{margin:22px auto}
+.mp-chip-more{font:500 .74rem var(--mp-sans);padding:3px 11px;border-radius:20px;border:1px dashed var(--mp-a);color:var(--mp-a);background:none;cursor:pointer}
+.mp-chip-more:hover{background:#f0b27a22}
+.mp-filter{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 22px}
+.mp-filter button{font:500 .82rem var(--mp-sans);padding:6px 15px;border-radius:30px;border:1px solid var(--mp-line);background:#0c0e14b3;color:var(--mp-mute);cursor:pointer;transition:.2s}
+.mp-filter button:hover{color:var(--mp-ink);border-color:var(--mp-ink)}
+.mp-filter button[aria-pressed=true]{background:var(--mp-ink);color:#111;border-color:var(--mp-ink)}
+
 /* about */
 .mp-big{font:400 clamp(1.3rem,2.2vw,1.7rem)/1.35 var(--mp-sans);color:var(--mp-ink)!important;margin-bottom:12px}
 .mp-nums{list-style:none;padding:0;margin:34px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -57,7 +69,7 @@ body:has(.mp){overflow:auto;height:auto;background:#0c0e14}
 
 /* work: expandable rows */
 .mp-row{border-top:1px solid var(--mp-line);background:#0c0e1466;backdrop-filter:blur(6px)}
-.mp-row:last-of-type{border-bottom:1px solid var(--mp-line)}
+.mp-rows{border-bottom:1px solid var(--mp-line)}
 .mp-row-h{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:44px 1fr auto 24px;gap:14px;align-items:center;width:100%;padding:20px 6px;transition:.25s}
 .mp-row-h:hover{background:linear-gradient(90deg,#f0b27a22,transparent);padding-left:14px}
 .mp-row-h:focus-visible{outline:2px solid var(--mp-a)}
@@ -106,7 +118,7 @@ body:has(.mp){overflow:auto;height:auto;background:#0c0e14}
 /* contact */
 .mp-contact{align-items:center;text-align:center;justify-content:flex-end!important}
 .mp-contact h2{max-width:900px}
-.mp-mail{font:700 clamp(1.3rem,4.6vw,3.4rem)/1.2 var(--mp-sans);letter-spacing:-.02em;text-decoration:none;border-bottom:3px solid var(--mp-a);padding-bottom:4px;word-break:break-all;transition:.25s}
+.mp-mail{font:700 clamp(1.3rem,4.6vw,3.4rem)/1.2 var(--mp-sans);letter-spacing:-.02em;text-decoration:none;border-bottom:3px solid var(--mp-a);padding-bottom:4px;overflow-wrap:anywhere;transition:.25s}
 .mp-mail:hover{color:var(--mp-a)}
 .mp-links{margin-top:34px}
 .mp-foot{padding:40px 8vw 50px;text-align:center;color:var(--mp-mute);font-size:.85rem}
@@ -131,3 +143,37 @@ body:has(.mp){overflow:auto;height:auto;background:#0c0e14}
   .mp *{animation:none!important;transition:none!important}
   .mp-rv{opacity:1;transform:none}
 }
+
+/* ---- responsive polish ---- */
+.mp-foot{padding-bottom:max(50px,calc(env(safe-area-inset-bottom) + 40px))}
+/* big screens: keep line lengths sane instead of stretching to the edges */
+@media (min-width:1700px){.mp{font-size:19px}.mp section{padding-inline:max(8vw,calc((100vw - 1400px)/2))}}
+/* tablets (portrait): cards/columns stay readable, chat clears the content */
+@media (min-width:601px) and (max-width:900px){.mp section{padding-inline:6vw}.mp-marq{margin-inline:-6vw}}
+/* phones */
+@media (max-width:600px){
+  .mp{font-size:16px}
+  .mp-mail{font-size:clamp(1.05rem,5.6vw,1.6rem)}
+  .mp-hero{padding-bottom:max(110px,12vh)!important}
+  .mp section{padding-bottom:96px}
+  .mp .chat{right:12px;bottom:max(14px,env(safe-area-inset-bottom))}
+  .mp .chatfab{padding:.5rem .9rem;font-size:.9rem}
+  .mp .chatbox{width:min(340px,calc(100vw - 24px))}
+  .mp .chatlog{max-height:min(260px,40svh)}
+  .mp .chatbox input{font-size:16px} /* stops iOS zooming into the field */
+}
+/* very small phones */
+@media (max-width:360px){.mp section{padding-inline:16px}.mp-bar{padding-inline:12px}.mp-pill{padding:8px 14px}.mp-marq{margin-inline:-16px}}
+/* landscape phones: short viewports shouldn't waste half the screen on padding */
+@media (max-height:520px) and (orientation:landscape){
+  .mp section{min-height:auto;padding-block:84px 56px}
+  .mp section.mp-hero{min-height:100svh;padding-bottom:40px!important}
+  .mp .chatlog{max-height:30svh}
+}
+/* touch: comfortable tap targets, no sticky hover states */
+@media (pointer:coarse){
+  .mp-pill,.mp-chip-more,.mp-filter button,.mp-btn{min-height:44px;display:inline-flex;align-items:center}
+  .mp-more{min-height:44px}
+  .mp-chip-more{min-width:44px;justify-content:center}
+}
+@media (hover:none){.mp-pill:hover{background:var(--mp-ink)}}

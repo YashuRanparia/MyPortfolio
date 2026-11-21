@@ -3,7 +3,7 @@ import { db } from '../db';
 import { SITE_URL } from '../lib/site';
 import './globals.css';
 
-export const viewport: Viewport = { themeColor: '#04050b', colorScheme: 'dark' };
+export const viewport: Viewport = { themeColor: '#0c0e14', colorScheme: 'dark', viewportFit: 'cover' };
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await db.query.settings.findFirst().catch(() => undefined);

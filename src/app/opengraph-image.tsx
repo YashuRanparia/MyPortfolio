@@ -14,7 +14,7 @@ export default async function Image() {
         backgroundColor: '#04050b', backgroundImage: 'radial-gradient(circle at 78% 30%, #7ee0ff33, transparent 40%), radial-gradient(circle at 20% 80%, #c79bff33, transparent 45%), radial-gradient(circle at 85% 80%, #ff8fa333, transparent 35%)' }}>
         <div style={{ display: 'flex', fontSize: 26, letterSpacing: 10, color: '#ffcf6b' }}>CONSTELLATION</div>
         <div style={{ display: 'flex', fontSize: 92, fontWeight: 700, marginTop: 24 }}>{s?.siteName || 'Your Name'}</div>
-        <div style={{ display: 'flex', fontSize: 36, color: '#8a87a0', marginTop: 16 }}>{s?.tagline || 'Projects, skills and ways to get in touch'}</div>
+        <div style={{ display: 'flex', fontSize: 36, color: '#8a87a0', marginTop: 16 }}>{s?.tagline.replace(/\*/g, '') || 'Projects, skills and ways to get in touch'}</div>
       </div>
     ),
     size,

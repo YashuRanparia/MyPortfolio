@@ -62,6 +62,10 @@ body:has(.adm){background:#0c0e14}
 .adm .grip{cursor:grab;color:var(--dim);padding:0 6px;user-select:none;letter-spacing:-.15em}
 .adm .card.dragging{opacity:.4;border-style:dashed}
 
+/* long lists */
+.adm [hidden]{display:none!important}
+.adm .filter{margin-bottom:16px;max-width:380px}
+
 /* forms */
 .adm .stack{display:grid;gap:16px}
 .adm .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}

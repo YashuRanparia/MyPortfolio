@@ -34,7 +34,7 @@ export function startFx(cv: HTMLCanvasElement, root: HTMLElement, o: { word: str
     const d = g.getImageData(0, 0, w, h).data, pts: number[][] = [];
     for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (d[(y * w + x) * 4 + 3] > 128) pts.push([(x - w / 2) / (h / 2), (y - h / 2) / (h / 2)]);
     if (!pts.length) pts.push([0, 0]);
-    const hw = Math.max(1, ...pts.map((p) => Math.abs(p[0])));
+    let hw = 1; for (const p of pts) hw = Math.max(hw, Math.abs(p[0])); // a loop: spreading ~100k points into Math.max overflows the stack
     return { hw, a: arr(() => { const p = pts[(rnd() * pts.length) | 0]; return [p[0] + (rnd() - .5) * .012, p[1] + (rnd() - .5) * .012, (rnd() - .5) * .1]; }) };
   }
   const text = (t: string) => sample(1500, 460, (g) => {

@@ -43,6 +43,50 @@ describe('Morph home page', () => {
   });
 });
 
+describe('Morph with many entries', () => {
+  const many = (n: number, o: Parameters<typeof node>[1] = {}) => Array.from({ length: n }, (_, i) => node(i + 1, { title: `Item ${i + 1}`, ...o }));
+  const hiddenCount = (html: string) => (html.match(/ hidden=""/g) ?? []).length;
+
+  it('shows 4 experience rows, hides the rest, and offers one Show more button', () => {
+    const html = render([hub('work', many(7))]);
+    expect(hiddenCount(html)).toBe(3);
+    expect(html).toContain('Show 3 more roles');
+    expect(html).toContain('Item 7'); // still in the page for search engines / find-in-page
+  });
+  it('shows no button when the list fits', () => {
+    const html = render([hub('work', many(4)), hub('projects', many(4)), hub('skills', many(6)), hub('education', many(4))]);
+    expect(html).not.toContain('mp-more');
+    expect(hiddenCount(html)).toBe(0);
+  });
+  it('folds projects, skill groups and education tiles', () => {
+    const html = render([hub('projects', many(6)), hub('skills', many(8)), hub('education', many(5))]);
+    expect(html).toContain('Show 2 more projects');
+    expect(html).toContain('Show 2 more skill groups');
+    expect(html).toContain('Show 1 more item');
+  });
+  it('shows tag filters only for long project lists, using the most-used tags', () => {
+    const tagged = many(6).map((n, i) => ({ ...n, tags: i < 4 ? ['Python', `x${i}`] : ['Go'] }));
+    expect(render([hub('projects', tagged)])).toMatch(/class="mp-filter"[\s\S]*>All<[\s\S]*>Python<[\s\S]*>Go</);
+    expect(render([hub('projects', many(3))])).not.toContain('mp-filter');
+  });
+  it('limits tags per card to 8 with a +N toggle', () => {
+    const tags = Array.from({ length: 12 }, (_, i) => `t${i}`);
+    const html = render([hub('projects', [node(1, { tags })])]);
+    expect(hiddenCount(html)).toBe(4);
+    expect(html).toContain('>+4<');
+  });
+  it('keeps the skills banner to the 16 most-used tags', () => {
+    const tags = Array.from({ length: 40 }, (_, i) => `s${i}`);
+    const html = render([hub('skills', [node(1, { tags })])]);
+    const banner = html.slice(html.indexOf('mp-marq'), html.indexOf('mp-grid'));
+    expect(new Set(banner.match(/<span>s\d+<\/span>/g)).size).toBe(16);
+  });
+  it('shows at most 6 highlight figures', () => {
+    const html = render([hub('about', []), hub('highlights', many(9))]);
+    expect(html.match(/data-count/g)).toHaveLength(6);
+  });
+});
+
 describe('hueOf', () => {
   it('maps hub colours to particle hues', () => {
     expect(hueOf('#ff0000')).toBe(0);
