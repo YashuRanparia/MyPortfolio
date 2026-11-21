@@ -10,6 +10,7 @@ vi.mock('next/navigation', async () => {
   return {
     redirect: (url: string) => { throw new n.RedirectError(url); },
     notFound: () => { throw new Error('NEXT_NOT_FOUND'); },
+    usePathname: () => '/admin',
   };
 });
 vi.mock('next/cache', async () => {

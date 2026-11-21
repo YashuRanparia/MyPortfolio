@@ -1,6 +1,7 @@
 import { pgTable, serial, text, boolean, integer, timestamp, jsonb } from 'drizzle-orm/pg-core';
 
-export const HUBS = ['about', 'work', 'skills', 'contact'] as const;
+// 'work' is the Experience section (id kept so existing rows and tests keep working); 'highlights' are the figures under About.
+export const HUBS = ['about', 'highlights', 'work', 'projects', 'skills', 'education', 'contact'] as const;
 export type Hub = (typeof HUBS)[number];
 
 // Single admin account, created by `npm run seed`. No public signup.
@@ -34,6 +35,7 @@ export const settings = pgTable('settings', {
   id: integer('id').primaryKey().default(1),
   siteName: text('site_name').notNull().default('Your Name'),
   tagline: text('tagline').notNull().default(''),
+  role: text('role').notNull().default(''),
   resumeUrl: text('resume_url').notNull().default(''),
   hubs: jsonb('hubs').$type<Record<Hub, HubConfig>>().notNull(),
 });

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { requireAdmin } from '../../../../lib/auth';
 import { notFound } from 'next/navigation';
 import { asc, eq } from 'drizzle-orm';
@@ -6,26 +7,26 @@ import { HUBS, nodes, type Hub } from '../../../../db/schema';
 import Upload from '../../../../components/Upload';
 import LivePreview from '../../../../components/LivePreview';
 import SortableNodes from './sortable-list';
-import { DEFAULT_HUBS, HINTS } from '../../../../lib/hubs';
+import { HINTS, withDefaults } from '../../../../lib/hubs';
 import { deleteNode, moveNode, saveNode } from '../../../../lib/admin-actions';
 
 type Node = typeof nodes.$inferSelect;
 
 function NodeForm({ hub, node, color }: { hub: Hub; node?: Node; color: string }) {
-  const h = HINTS[hub];
+  const h = HINTS[hub], show = (f: (typeof h.fields)[number]) => h.fields.includes(f);
   return (
     <form action={saveNode} className="stack editor">
       <div className="fields stack">
       {node && <input type="hidden" name="id" value={node.id} />}
       <input type="hidden" name="hub" value={hub} />
       <label>Title<input name="title" required maxLength={120} defaultValue={node?.title} placeholder={h.title} /></label>
-      <label>Summary<input name="summary" maxLength={300} defaultValue={node?.summary} placeholder={h.summary} /></label>
-      <label>Details <small>(Markdown: **bold**, lists, [links](https://…))</small><textarea name="body" rows={8} defaultValue={node?.body} /></label>
-      <label>Link<input name="url" defaultValue={node?.url} placeholder={h.url} pattern="(https?://|mailto:).*" title="Must start with http://, https:// or mailto:" /></label>
-      <label>Tags<input name="tags" defaultValue={node?.tags.join(', ')} placeholder={h.tags} /></label>
-      <label>Image<Upload name="imageUrl" defaultValue={node?.imageUrl} /></label>
+      {show('summary') && <label>Summary<input name="summary" maxLength={300} defaultValue={node?.summary} placeholder={h.summary} /></label>}
+      {show('body') && <label>Details <small>(Markdown: **bold**, lists, [links](https://…))</small><textarea name="body" rows={10} defaultValue={node?.body} /></label>}
+      {show('url') && <label>Link<input name="url" defaultValue={node?.url} placeholder={h.url} pattern="(https?://|mailto:).*" title="Must start with http://, https:// or mailto:" /></label>}
+      {show('tags') && <label>Tags<input name="tags" defaultValue={node?.tags.join(', ')} placeholder={h.tags} /></label>}
+      {show('image') && <label>Image<Upload name="imageUrl" defaultValue={node?.imageUrl} /></label>}
       <label className="row"><input type="checkbox" name="published" defaultChecked={node?.published ?? true} /> Published</label>
-      <button>{node ? 'Save changes' : 'Add star'}</button>
+      <button>{node ? 'Save changes' : 'Add entry'}</button>
       </div>
       <LivePreview color={color} hub={hub} />
     </form>
@@ -36,12 +37,14 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
   await requireAdmin();
   const { hub } = await params;
   if (!HUBS.includes(hub as Hub)) notFound();
-  const cfg = (await db.query.settings.findFirst())?.hubs ?? DEFAULT_HUBS;
-  const color = cfg[hub as Hub].color;
+  const cfg = withDefaults((await db.query.settings.findFirst())?.hubs);
+  const { color, name } = cfg[hub as Hub];
   const list = await db.select().from(nodes).where(eq(nodes.hub, hub as Hub)).orderBy(asc(nodes.position), asc(nodes.id));
   return (
     <>
-      <h1 style={{ textTransform: 'capitalize' }}>{hub}</h1>
+      <p className="eye"><span className="dot" style={{ background: color }} />{list.length} {list.length === 1 ? 'entry' : 'entries'}</p>
+      <h1>{name}</h1>
+      <p className="sub">{HINTS[hub as Hub].note} {hub !== 'highlights' && <Link href={`/#${hub}`} target="_blank" className="more">See on site ↗</Link>}</p>
       <SortableNodes hub={hub}>
       {list.map((n) => (
         <details key={n.id} data-id={n.id} className="card">
@@ -57,7 +60,7 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
         </details>
       ))}
       </SortableNodes>
-      <details className="card" open={list.length === 0}><summary>＋ New star</summary><NodeForm hub={hub as Hub} color={color} /></details>
+      <details className="card" open={list.length === 0}><summary>＋ New entry</summary><NodeForm hub={hub as Hub} color={color} /></details>
     </>
   );
 }

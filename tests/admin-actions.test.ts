@@ -214,7 +214,7 @@ describe('saveSettings', () => {
   it.each([
     ['empty site name', { siteName: ' ' }],
     ['site name over 80', { siteName: 'x'.repeat(81) }],
-    ['tagline over 200', { tagline: 'x'.repeat(201) }],
+    ['tagline over 300', { tagline: 'x'.repeat(301) }],
     ['non-https resume', { resumeUrl: 'http://x.dev/r.pdf' }],
     ['bad colour (no #)', { 'work.color': '112233' }],
     ['bad colour (3 digits)', { 'work.color': '#123' }],

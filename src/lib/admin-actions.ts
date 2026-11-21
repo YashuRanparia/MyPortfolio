@@ -93,7 +93,8 @@ export async function saveSettings(form: FormData) {
   }).parse({ name: form.get(`${h}.name`), blurb: form.get(`${h}.blurb`), color: form.get(`${h}.color`) })])) as never;
   const v = {
     siteName: z.string().trim().min(1).max(80).parse(form.get('siteName')),
-    tagline: z.string().trim().max(200).parse(form.get('tagline') ?? ''),
+    tagline: z.string().trim().max(300).parse(form.get('tagline') ?? ''),
+    role: z.string().trim().max(80).parse(form.get('role') ?? ''),
     resumeUrl: imgUrl.parse(form.get('resumeUrl') ?? ''),
     hubs,
   };

@@ -1,6 +1,6 @@
 # Constellation
 
-Interactive portfolio: every star is a record in Postgres, edited from a protected `/admin`.
+Interactive particle portfolio: every section is content in Postgres, edited from a protected `/admin` that shares the site's design. The home page is the "Morph" design: one canvas of particles that re-forms into a new shape per section.
 
 **Stack:** Next.js 15 (App Router) · Postgres + Drizzle · argon2 + signed httpOnly session cookie · optional TOTP 2FA · Cloudinary uploads.
 
@@ -45,6 +45,11 @@ Run all three before deploying. CI is not set up yet.
 5. Visit `https://<your-app>/admin`.
 
 Lost your password or 2FA device: `npm run seed -- --reset-admin` with a new `ADMIN_PASSWORD`.
+
+## Content model (what each admin section becomes)
+About (lead + text) · Highlights (animated figures under About) · Experience (expandable rows; details are Markdown: `### project`, `> gist`, bullets, `` `tags` ``) · Projects (cards) · Skills (cards + scrolling banner from the tags) · Education (figure tiles) · Contact (the `mailto:` entry is the big link). Headings and the tagline accept `*word*` for the italic accent. Each section's field hints are shown in its admin page.
+
+Starter content for an empty DB lives in `scripts/portfolio-content.ts`. To replace the *old placeholder* content on an existing DB: `npm run db:push && npm run seed -- --reseed-content` (refuses if it finds nodes you wrote yourself, unless `--force`).
 
 ## Admin extras
 Markdown details (rendered safely: no raw HTML, `javascript:` links dropped), live preview beside the editor, drag-and-drop ordering (↑/↓ buttons remain for keyboard), and an activity log at `/admin/activity`. After pulling this version run `npm run db:push` to add the `audit_log` table.

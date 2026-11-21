@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const s = await db.query.settings.findFirst().catch(() => undefined);
   const name = s?.siteName || 'Constellation';
   const title = `${name} — Portfolio`;
-  const description = s?.tagline || `${name}'s interactive portfolio: projects, skills and ways to get in touch.`;
+  const description = s?.tagline.replace(/\*/g, '') || `${name}'s interactive portfolio: projects, skills and ways to get in touch.`;
   return {
     metadataBase: new URL(SITE_URL),
     title, description,

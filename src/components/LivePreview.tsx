@@ -23,7 +23,7 @@ export default function LivePreview({ color, hub }: { color: string; hub: string
   }, []);
 
   return (
-    <div ref={ref} className="preview side open" style={{ ['--col' as string]: color }}>
+    <div ref={ref} className="preview side open" data-hub={hub} style={{ ['--col' as string]: color }}>
       <div className="tag">{hub} · live preview</div>
       {v && <>
         <h2>{v.title || 'Untitled'}</h2>

@@ -6,13 +6,13 @@ import robots from '../src/app/robots';
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 
 describe('hubs', () => {
-  it('has the four expected hubs', () => expect([...HUBS]).toEqual(['about', 'work', 'skills', 'contact']));
+  it('has the seven expected hubs', () => expect([...HUBS]).toEqual(['about', 'highlights', 'work', 'projects', 'skills', 'education', 'contact']));
   it('defines defaults and admin hints for every hub', () => {
     for (const h of HUBS) {
       expect(DEFAULT_HUBS[h].name).toBeTruthy();
       expect(DEFAULT_HUBS[h].color).toMatch(/^#[0-9a-f]{6}$/i);
       expect(DEFAULT_HUBS[h].blurb).toBeTruthy();
-      expect(Object.keys(HINTS[h]).sort()).toEqual(['summary', 'tags', 'title', 'url']);
+      expect(Object.keys(HINTS[h]).sort()).toEqual(['fields', 'note', 'summary', 'tags', 'title', 'url']);
     }
     expect(Object.keys(DEFAULT_HUBS)).toHaveLength(HUBS.length);
   });

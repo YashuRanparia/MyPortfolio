@@ -7,7 +7,8 @@ export default function Login() {
   return (
     <main className="auth">
       <form action={action} className="card">
-        <h1>Admin</h1>
+        <p className="eye">Admin</p>
+        <h1>Welcome <i>back</i>.</h1>
         <label>Email<input name="email" type="email" autoComplete="username" required autoFocus /></label>
         <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
         <label>Authenticator code <small>(only if you enabled 2FA)</small>

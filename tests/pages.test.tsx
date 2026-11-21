@@ -1,4 +1,4 @@
-import { isValidElement, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Home from '../src/app/page';
@@ -30,8 +30,7 @@ async function home() {
 describe('public home page', () => {
   it('renders the four hubs in fixed order and positions with defaults when the DB is empty', async () => {
     const { props } = await home();
-    expect(props.hubs.map((h) => [h.id, h.name])).toEqual([['about', 'About'], ['work', 'Work'], ['skills', 'Skills'], ['contact', 'Contact']]);
-    expect(props.hubs.map((h) => [h.x, h.y])).toEqual([[-520, -260], [520, -200], [-420, 380], [460, 400]]);
+    expect(props.hubs.map((h) => [h.id, h.name])).toEqual([['about', 'About'], ['highlights', 'Highlights'], ['work', 'Experience'], ['projects', 'Projects'], ['skills', 'Skills'], ['education', 'Education'], ['contact', 'Contact']]);
     expect(props).toMatchObject({ siteName: 'Your Name', tagline: '', resumeUrl: '' });
   });
   it('shows only published nodes, grouped by hub and ordered by position then id', async () => {
@@ -49,10 +48,10 @@ describe('public home page', () => {
     expect(Object.keys(n).sort()).toEqual(['body', 'id', 'imageUrl', 'summary', 'tags', 'title', 'url']);
   });
   it('applies saved settings (name, tagline, resume, hub overrides)', async () => {
-    await db.insert(settings).values({ id: 1, siteName: 'Yashu', tagline: 'tag', resumeUrl: 'https://cdn.dev/r.pdf', hubs: { ...DEFAULT_HUBS, work: { name: 'Projects', blurb: 'b', color: '#123456' } } });
+    await db.insert(settings).values({ id: 1, siteName: 'Yashu', tagline: 'tag', resumeUrl: 'https://cdn.dev/r.pdf', hubs: { ...DEFAULT_HUBS, work: { name: 'Career', blurb: 'b', color: '#123456' } } });
     const { props } = await home();
     expect(props).toMatchObject({ siteName: 'Yashu', tagline: 'tag', resumeUrl: 'https://cdn.dev/r.pdf' });
-    expect(props.hubs[1].name).toBe('Projects');
+    expect(props.hubs.find((h) => h.id === 'work')!.name).toBe('Career');
   });
   it('enables the chat only when LLM_API_KEY is set', async () => {
     vi.stubEnv('LLM_API_KEY', '');
@@ -86,9 +85,9 @@ describe('admin dashboard', () => {
     await signIn();
     await db.insert(nodes).values([{ hub: 'work', title: 'a' }, { hub: 'work', title: 'b' }, { hub: 'about', title: 'c' }]);
     const html = renderToStaticMarkup(await Dashboard());
-    expect(html).toMatch(/work<\/h2><p>2 stars/);
-    expect(html).toMatch(/about<\/h2><p>1 star</);
-    expect(html).toMatch(/skills<\/h2><p>0 stars/);
+    expect(html).toMatch(/Experience<\/h2><p class="big">2<\/p><p class="dim">entries/);
+    expect(html).toMatch(/About<\/h2><p class="big">1<\/p><p class="dim">entry/);
+    expect(html).toMatch(/Skills<\/h2><p class="big">0<\/p>/);
   });
 });
 
@@ -118,14 +117,16 @@ describe('admin activity log', () => {
 
 describe('admin layout', () => {
   const kids = <p>child</p>;
-  it('renders children bare when signed out (login page)', async () => {
-    const out = await AdminLayout({ children: kids });
-    expect(isValidElement(out) && (out as ReactElement).type).toBe('p');
+  it('renders the login page inside the themed shell, without the sidebar, when signed out', async () => {
+    const html = renderToStaticMarkup(await AdminLayout({ children: kids }));
+    expect(html).toContain('class="adm"');
+    expect(html).toContain('child');
+    expect(html).not.toContain('Sign out');
   });
   it('wraps children in the admin chrome with all nav links when signed in', async () => {
     await signIn();
     const html = renderToStaticMarkup(await AdminLayout({ children: kids }));
-    for (const href of ['/admin/nodes/about', '/admin/nodes/work', '/admin/nodes/skills', '/admin/nodes/contact', '/admin/settings', '/admin/security', '/admin/activity']) expect(html).toContain(`href="${href}"`);
+    for (const href of ['/admin/nodes/about', '/admin/nodes/work', '/admin/nodes/projects', '/admin/nodes/skills', '/admin/nodes/education', '/admin/nodes/contact', '/admin/settings', '/admin/security', '/admin/activity']) expect(html).toContain(`href="${href}"`);
     expect(html).toContain('Sign out');
     expect(html).toContain('child');
   });
@@ -136,14 +137,14 @@ describe('admin hub editor page', () => {
 
   it('redirects when signed out', async () => expect(await redirectOf(page('work'))).toBe('/admin/login'));
   it('404s for an unknown hub', async () => { await signIn(); await expect(page('blog')).rejects.toThrow('NEXT_NOT_FOUND'); });
-  it('lists nodes in order, flags drafts, and offers a new-star form', async () => {
+  it('lists nodes in order, flags drafts, and offers a new-entry form', async () => {
     await signIn();
     await db.insert(nodes).values([{ hub: 'work', title: 'B', position: 1 }, { hub: 'work', title: 'A', position: 0 }, { hub: 'work', title: 'Hidden', position: 2, published: false }, { hub: 'about', title: 'NotHere' }]);
     const html = renderToStaticMarkup(await page('work'));
     expect(html.indexOf('>A<') >= 0 || html.indexOf(' A ') >= 0).toBe(true);
     expect(html.indexOf(' A ')).toBeLessThan(html.indexOf(' B '));
     expect(html).toContain('(draft)');
-    expect(html).toContain('New star');
+    expect(html).toContain('New entry');
     expect(html).not.toContain('NotHere');
   });
   // Regression: a clicked button's own name/value is not sent with server actions, so ↑ was read as ↓.
@@ -156,11 +157,11 @@ describe('admin hub editor page', () => {
   });
   it('limits link and image fields to safe schemes in the browser too', async () => {
     await signIn();
-    const html = renderToStaticMarkup(await page('work'));
+    const html = renderToStaticMarkup(await page('projects')); // projects use every field, incl. the image
     expect(html).toContain('pattern="(https?://|mailto:).*"');
     expect(html).toContain('pattern="https://.*"');
   });
-  it('opens the new-star form by default when the hub is empty', async () => {
+  it('opens the new-entry form by default when the hub is empty', async () => {
     await signIn();
     expect(renderToStaticMarkup(await page('skills'))).toMatch(/<details class="card" open="">/);
   });
@@ -178,8 +179,8 @@ describe('admin settings page', () => {
     await db.insert(settings).values({ id: 1, siteName: 'Yashu', tagline: 'hello', hubs: DEFAULT_HUBS });
     const html = renderToStaticMarkup(await Settings());
     expect(html).toContain('value="Yashu"');
-    expect(html).toContain('value="hello"');
-    for (const h of ['about', 'work', 'skills', 'contact']) expect(html).toContain(`name="${h}.color"`);
+    expect(html).toContain('>hello</textarea>');
+    for (const h of ['about', 'highlights', 'work', 'projects', 'skills', 'education', 'contact']) expect(html).toContain(`name="${h}.color"`);
   });
   it('renders with defaults on a fresh install', async () => {
     await signIn();

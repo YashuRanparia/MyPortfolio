@@ -1,0 +1,132 @@
+/* Admin panel: same design language as the public Morph site (navy ink, cream text, apricot/rose accents,
+   glass cards, pill buttons, Space Grotesk + Instrument Serif). Everything is scoped under .adm so it
+   overrides the older admin rules in globals.css without editing them. */
+body:has(.adm){background:#0c0e14}
+.adm{--a:#f0b27a;--b:#e58fa6;--c:#93a8e6;--ink:#ece8e0;--dim:#a9a6b3;--line:#ffffff1f;--bg:#0c0e14;--col:#f0b27a;
+  --sans:"Space Grotesk",system-ui,sans-serif;--serif:"Instrument Serif",Georgia,serif;
+  min-height:100vh;color:var(--ink);font:16px/1.6 var(--sans);
+  background:radial-gradient(60% 40% at 12% 0%,#f0b27a14,transparent 70%),radial-gradient(50% 40% at 100% 8%,#93a8e614,transparent 70%),var(--bg)}
+.adm *{box-sizing:border-box}
+.adm :focus-visible{outline:2px solid var(--a);outline-offset:3px;border-radius:8px}
+.adm a{color:inherit}
+.adm i{font-family:var(--serif);font-weight:400;font-style:normal;font-size:1.08em}
+
+/* typography */
+.adm h1{margin:0 0 10px;font:700 clamp(2rem,4vw,2.8rem)/1.1 var(--sans);letter-spacing:-.03em}
+.adm h1 i{color:var(--b)}
+.adm h2{margin:0 0 12px;font:700 1.15rem var(--sans);letter-spacing:-.01em}
+.adm .eye{display:flex;align-items:center;gap:8px;margin:0 0 12px;font:700 .78rem var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--a)}
+.adm .dot{width:9px;height:9px;border-radius:50%;box-shadow:0 0 10px currentColor}
+.adm .sub{margin:0 0 28px;max-width:700px;color:var(--dim)}
+.adm .more{color:var(--a);text-decoration:none;font-weight:500}.adm .more:hover{text-decoration:underline}
+.adm .dim,.adm small{color:var(--dim)}
+.adm .err{color:#f2a3b6;font-size:.88rem}.adm .ok{color:#8fd1a4;font-size:.88rem}
+
+/* shell */
+.adm.panel{display:grid;grid-template-columns:272px 1fr}
+.adm.panel>aside{position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:22px 16px;background:#0c0e14cc;backdrop-filter:blur(10px);border-right:1px solid var(--line)}
+.adm .brand{display:flex;align-items:center;gap:12px;text-decoration:none;margin:0 6px 10px}
+.adm .brand span{width:42px;height:42px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:700 .95rem var(--sans)}
+.adm .brand b{font:700 .8rem var(--sans);letter-spacing:.24em;text-transform:uppercase}
+.adm.panel nav{display:block}
+.adm .grp p{margin:18px 0 8px 12px;font:700 .68rem var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--a)}
+.adm.panel nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:var(--dim);text-decoration:none;text-transform:none;font-weight:500;transition:.2s}
+.adm.panel nav a:hover{background:#ffffff0d;color:var(--ink)}
+.adm.panel nav a[aria-current=page]{background:linear-gradient(90deg,#f0b27a26,transparent);color:var(--ink);box-shadow:inset 2px 0 0 var(--a)}
+.adm.panel nav a i{width:8px;height:8px;border-radius:50%;box-shadow:0 0 8px currentColor;flex:none}
+.adm.panel nav a small{margin-left:auto;font:500 .75rem var(--sans)}
+.adm .foot{margin-top:auto;display:grid;gap:10px;padding:18px 6px 0}
+.adm .visit{text-align:center;text-decoration:none;font-weight:500;padding:9px;border:1px solid var(--line);border-radius:40px;color:var(--ink);transition:.2s}
+.adm .visit:hover{background:var(--ink);color:#111}
+.adm.panel main{padding:44px clamp(20px,4vw,56px) 80px;max-width:1160px}
+
+/* cards and grids */
+.adm .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:28px}
+.adm .card{display:block;background:#ffffff0a;border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px;color:var(--ink);text-decoration:none;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:.25s}
+.adm a.card:hover{border-color:color-mix(in srgb,var(--col) 65%,transparent);transform:translateY(-4px);box-shadow:0 22px 50px -32px var(--col)}
+.adm .hubcard{margin:0;display:flex;flex-direction:column;gap:2px}
+.adm .hubcard h2{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.adm .hubcard h2::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--col);box-shadow:0 0 10px var(--col)}
+.adm .hubcard .big{margin:0;font:700 2.6rem/1 var(--sans);background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.adm .hubcard p{margin:0}
+.adm .note{margin-top:10px!important;font-size:.82rem;line-height:1.45;color:var(--dim)}
+.adm details.card{padding:0}
+.adm details.card>summary{display:flex;align-items:center;gap:8px;padding:16px 22px;cursor:pointer;font-weight:600;list-style:none}
+.adm details.card>summary::-webkit-details-marker{display:none}
+.adm details.card>summary::after{content:"+";margin-left:auto;color:var(--a);font-size:1.3rem;line-height:1}
+.adm details.card[open]>summary::after{content:"–"}
+.adm details.card>summary em{color:var(--dim);font-weight:400;font-style:normal}
+.adm details.card>:not(summary){margin-left:22px;margin-right:22px}
+.adm details.card>:last-child{margin-bottom:22px}
+.adm details.card[open]>summary{border-bottom:1px solid var(--line);margin-bottom:20px}
+.adm .grip{cursor:grab;color:var(--dim);padding:0 6px;user-select:none;letter-spacing:-.15em}
+.adm .card.dragging{opacity:.4;border-style:dashed}
+
+/* forms */
+.adm .stack{display:grid;gap:16px}
+.adm .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.adm label{display:grid;gap:6px;font:500 .84rem var(--sans);color:var(--dim)}
+.adm label.row,.adm .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.adm label.row{color:var(--ink)}
+.adm input,.adm textarea{width:100%;background:#0c0e14b3;border:1px solid var(--line);border-radius:10px;padding:11px 13px;color:var(--ink);font:1rem var(--sans);transition:.2s}
+.adm textarea{resize:vertical}
+.adm input:focus,.adm textarea:focus{outline:none;border-color:var(--a);box-shadow:0 0 0 3px #f0b27a22}
+.adm input[type=checkbox]{width:auto;accent-color:var(--a)}
+.adm input[type=color]{height:44px;padding:4px;cursor:pointer}
+.adm input[type=file]{padding:8px}
+.adm input::file-selector-button{margin-right:12px;padding:6px 14px;border:1px solid var(--line);border-radius:30px;background:none;color:var(--ink);font:500 .82rem var(--sans);cursor:pointer}
+.adm fieldset{display:grid;gap:14px;margin:0;padding:18px;border:1px solid var(--line);border-radius:16px;background:#ffffff06}
+.adm legend{padding:0 8px;font:700 .74rem var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--col)}
+.adm fieldset .note{margin:0!important}
+.adm .upload{display:grid;gap:8px}
+
+/* buttons */
+.adm button{font:700 .9rem var(--sans);border:0;border-radius:40px;padding:10px 22px;cursor:pointer;background:linear-gradient(135deg,var(--a),var(--b));color:#1a1200;transition:transform .2s,box-shadow .2s,background .2s}
+.adm button:hover{transform:translateY(-2px);box-shadow:0 12px 30px -12px var(--a)}
+.adm button:disabled{opacity:.6;transform:none;box-shadow:none;cursor:wait}
+.adm button.ghost{background:none;border:1px solid var(--line);color:var(--ink);padding:8px 16px;box-shadow:none}
+.adm button.ghost:hover{background:#ffffff0d;border-color:var(--ink)}
+.adm button.danger{background:none!important;border:1px solid #e58fa688;color:#f2a3b6!important;box-shadow:none}
+.adm button.danger:hover{background:#e58fa622!important}
+
+/* node editor: form on the left, live preview on the right */
+.adm .editor{grid-template-columns:1fr 1fr;gap:26px;align-items:start;padding-bottom:6px}
+.adm .preview.side{position:sticky;top:16px;transform:none;height:auto;max-height:82vh;width:auto;overflow:auto;padding:22px;z-index:auto;
+  border:1px dashed color-mix(in srgb,var(--col) 55%,transparent);border-radius:16px;background:#0c0e14b3;backdrop-filter:none;box-shadow:none}
+.adm .preview .tag{font:700 .7rem var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--col)}
+.adm .preview h2{margin:8px 0 12px;font:700 1.6rem/1.15 var(--sans)}
+.adm .preview .lead{font:400 1.2rem/1.4 var(--serif);font-style:italic;color:var(--ink)}
+.adm .preview p{color:#d6d2dc}
+.adm .preview img{width:100%;border-radius:12px;margin-bottom:12px}
+.adm .preview .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.adm .preview .chips span{font:500 .74rem var(--sans);padding:3px 11px;border-radius:20px;border:1px solid var(--line);color:var(--c);background:none;animation:none}
+.adm .preview .cta{display:inline-block;padding:9px 20px;border-radius:40px;background:linear-gradient(135deg,var(--a),var(--b));color:#1a1200;font-weight:700;box-shadow:none}
+.adm .preview .md blockquote{margin:6px 0;padding:0}.adm .preview .md blockquote p{font:italic 1.1rem/1.35 var(--serif);color:var(--ink)}
+.adm .preview .md h3{margin:16px 0 4px;font:700 1.15rem var(--sans)}
+.adm .preview .md code{padding:2px 9px;border:1px solid var(--line);border-radius:20px;color:var(--c);background:none;font-size:.75rem}
+.adm .preview[data-hub=highlights] h2,.adm .preview[data-hub=education] h2{font-size:2.6rem;line-height:1;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* activity log */
+.adm .log{width:100%;border-collapse:collapse;font-size:.88rem}
+.adm .log td{padding:9px 10px;border-bottom:1px solid var(--line);color:var(--dim)}
+.adm .log td:nth-child(2){color:var(--ink)}
+.adm .log code{background:#ffffff12;padding:2px 8px;border-radius:6px;font-size:.82em}
+
+/* sign-in */
+.adm .auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.adm .auth .card{width:min(430px,100%);display:grid;gap:16px;padding:34px;margin:0;box-shadow:0 30px 80px -30px #000}
+.adm .auth h1{margin:0}
+.adm .auth button{justify-self:start}
+
+@media (max-width:1100px){.adm .editor{grid-template-columns:1fr}.adm .preview.side{position:static}}
+@media (max-width:900px){
+  .adm.panel{grid-template-columns:1fr}
+  .adm.panel>aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;align-items:center;padding:14px 16px}
+  .adm .brand{margin:0}
+  .adm.panel nav{display:flex;order:3;width:100%;overflow:auto;gap:4px}
+  .adm .grp{display:flex;gap:4px}.adm .grp p{display:none}
+  .adm.panel nav a{white-space:nowrap}
+  .adm .foot{margin:0 0 0 auto;display:flex;align-items:center;padding:0}
+  .adm.panel main{padding:28px 18px 60px}
+}
+@media (prefers-reduced-motion:reduce){.adm *{transition:none!important;animation:none!important}}
