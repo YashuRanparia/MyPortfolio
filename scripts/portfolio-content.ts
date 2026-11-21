@@ -7,78 +7,78 @@ type N = { hub: Hub; title: string; summary?: string; body?: string; url?: strin
 export const SETTINGS = {
   siteName: 'Yashu Ranparia',
   role: 'AI / Python Developer · India',
-  tagline: 'I build the invisible parts of apps — the *secure*, *smart* and *reliable* parts — so everything you see just works.',
+  tagline: 'I build the backend systems behind modern apps: *secure*, *intelligent* and *reliable* by design.',
 };
 
 export const NODES: N[] = [
-  { hub: 'about', title: 'Intro', summary: 'I design the hidden machinery of apps — taking a vague idea all the way to a live, dependable product.',
-    body: "When you sign in, get a meeting summary, or download a PDF, a lot happens behind the scenes. I'm a software engineer at **Simform Solutions** who designs that machinery: multi-tenant APIs, secure sign-in and data pipelines, and AI-powered tooling." },
-  { hub: 'about', title: 'Outside work', body: 'Outside work I ship my own products (like [Biodhara](https://biodhara.app)) and free tools for other developers. I care about the unglamorous things that earn trust: safety, reliability, and never losing anyone\'s data.' },
+  { hub: 'about', title: 'Intro', summary: 'I design and build the backend systems behind products, taking an idea from first sketch to a dependable production service.',
+    body: "I'm a software engineer at **Simform Solutions**, working on multi-tenant APIs, secure authentication, data pipelines and AI-powered tooling. I focus on the behind-the-scenes work that users rarely see but always depend on." },
+  { hub: 'about', title: 'Outside work', body: 'Outside work I build and ship my own products, such as [Biodhara](https://biodhara.app), and open-source tools for other developers. I care most about security, reliability and data integrity.' },
 
-  { hub: 'highlights', title: '35–50', summary: 'people whose daily tool I keep secure' },
-  { hub: 'highlights', title: '30+', summary: 'backend endpoints shipped' },
-  { hub: 'highlights', title: '40–50', summary: 'tangled files repaired, zero data lost' },
+  { hub: 'highlights', title: '35–50', summary: 'users of the planning platform I secured' },
+  { hub: 'highlights', title: '30+', summary: 'REST endpoints delivered' },
+  { hub: 'highlights', title: '40–50', summary: 'diverged migrations reconciled with no data loss' },
 
   { hub: 'work', title: 'Software Engineer — AI & Backend', summary: 'Simform Solutions · Jan 2025 → now',
     body: `### Evergen IRM
 
-> Locked the front door of a planning tool for 35–50 people — and kept a perfect history of every change.
+> Secure single sign-on, role-based access and a full audit history for an enterprise planning platform used by 35–50 people.
 
-The only secure path between a web app and its data, built to healthcare-grade privacy standards. It also gathers information from Smartsheet, ADP and Excel into one place without ever overwriting the past.
+Designed and built the secure API layer between a web application and its data warehouse, to strict privacy requirements. The service also consolidates data from Smartsheet, ADP and Excel while preserving full change history.
 
 - Microsoft Entra ID single sign-on with server-side sessions.
-- Fine-grained access as Entra App Roles validated against a seeded role table: auditable and independent of the frontend.
-- Layered API → service → repository → DB with swappable Snowflake adapters: 30+ REST endpoints.
-- dlt SCD2 versioning (valid_from / valid_to): full, queryable history, nothing overwritten or deleted.
-- Approved writebacks queued on Azure Service Bus with retry and dead-letter handling.
+- Fine-grained, auditable access control using Entra App Roles validated against a seeded role table, enforced independently of the frontend.
+- Layered API → service → repository architecture with swappable Snowflake adapters, exposing 30+ REST endpoints.
+- Slowly changing dimension (SCD2) versioning with dlt (valid_from / valid_to), giving a complete, queryable history with no overwrites or deletes.
+- Approved writebacks queued on Azure Service Bus with retries and dead-letter handling.
 
 \`FastAPI\` \`Snowflake\` \`dlt\` \`Azure Service Bus\`
 
 ### SimShow Teams Bot
 
-> A bot that attends your meetings and hands you the notes.
+> A bot that joins Microsoft Teams meetings and delivers transcripts and AI-generated summaries.
 
-It watches your calendar, joins calls, and returns a transcript plus an AI-written summary as a PDF. I made sure it never double-books a bot and keeps joining recurring meetings, with much narrower permissions.
+The bot monitors a user's calendar, joins scheduled calls, and returns a transcript and an AI-written summary as a PDF. I made scheduling idempotent so a meeting never gets two bots, ensured recurring meetings keep being joined, and reduced the permissions the app requires.
 
-- Idempotent scheduler: per-event row-claim locking, change-aware re-dispatch, calendarView-based classification.
-- Moved auth from tenant-wide app permissions to delegated Device Code Flow (MSAL) with automatic token refresh and failure-aware recovery.
+- Idempotent scheduler with per-event row-claim locking, change-aware re-dispatch and calendarView-based classification.
+- Moved authentication from tenant-wide application permissions to delegated Device Code Flow (MSAL), with automatic token refresh and failure recovery.
 
 \`FastAPI\` \`Celery\` \`LangChain\` \`MS Graph\` \`Azure Speech\`
 
 ### Smartsheets
 
-> Closed data-leak gaps and repaired 40–50 tangled files, without losing a single record.
+> Closed data-exposure gaps in the query layer and reconciled 40–50 diverged migrations with no data loss.
 
-A commercial spreadsheet-style database product. I found places where search could show data people shouldn't see, then untangled its update history so it could safely keep pace with its open-source base.
+A commercial spreadsheet-style database product. I identified read paths where search could return data a user should not see, and repaired its migration history so the product could safely track its open-source upstream.
 
-- Audited the query layer and enforced the permission engine at every read path (global search, team-subject filters).
-- Realigned 40–50 diverged Django migrations: backup → revert → realign → reapply, released in two phases.
+- Audited the query layer and enforced the permission engine on every read path, including global search and team-subject filters.
+- Realigned 40–50 diverged Django migrations (backup → revert → realign → reapply) and released the fix in two phases.
 
 \`Django\` \`DRF\` \`PostgreSQL\` \`Vue / Nuxt\`` },
-  { hub: 'work', title: 'Data Science Intern', summary: 'Cloud Express Solutions · Jul – Sep 2024', body: 'Built the part of a self-learning website system that watches how visitors interact, so the site can adapt to what engages them (the data-collector for a reinforcement-learning-driven adaptation pipeline).' },
-  { hub: 'work', title: 'Data Science Intern', summary: 'Celebal Technologies · May – Jul 2024', body: 'Learned the foundations: Python and OOP, NumPy, Pandas, Matplotlib, and turning numbers into clear charts, including in R.' },
+  { hub: 'work', title: 'Data Science Intern', summary: 'Cloud Express Solutions · Jul – Sep 2024', body: 'Built the data-collection component of a reinforcement-learning pipeline that adapts a website based on how visitors interact with it.' },
+  { hub: 'work', title: 'Data Science Intern', summary: 'Celebal Technologies · May – Jul 2024', body: 'Built a foundation in Python and OOP, NumPy, Pandas and Matplotlib, and practised data visualisation in Python and R.' },
 
-  { hub: 'projects', title: 'Biodhara', summary: 'Families create a polished marriage biodata in minutes.', url: 'https://biodhara.app', tags: ['Next.js', 'FastAPI', 'PostgreSQL', 'Redis', 'Docker'],
-    body: `Fill a friendly form, choose from 6+ designs, download a print-ready PDF. Sign-in is hardened, and abuse is blocked automatically.
+  { hub: 'projects', title: 'Biodhara', summary: 'A web app that lets families create a print-ready marriage biodata in minutes.', url: 'https://biodhara.app', tags: ['Next.js', 'FastAPI', 'PostgreSQL', 'Redis', 'Docker'],
+    body: `Users complete a guided form, choose from 6+ designs and download a print-ready PDF. Authentication is hardened and abuse is rate-limited automatically.
 
-- httpOnly-cookie access tokens + rotating, reuse-detecting refresh tokens hashed in Postgres, replacing an XSS-stealable localStorage JWT.
-- Backend-mediated Google sign-in (Auth Code + PKCE): no OAuth secret reaches the browser.
-- Layered Redis rate limiting, S3/R2 signed-URL images, Playwright/Chromium PDF export.` },
-  { hub: 'projects', title: 'pydantic-env-manager', summary: "A free tool that stops developers' settings files drifting apart.", url: 'https://pypi.org/project/pydantic-env-manager/', tags: ['Python', 'Pydantic v2', 'pytest', 'hatchling'],
-    body: `Apps keep settings in files that quietly go out of sync. This keeps \`.env.example\` and \`.env\` matched with a Pydantic settings class, safely and without exposing secrets.
+- httpOnly-cookie access tokens with rotating, reuse-detecting refresh tokens hashed in Postgres, replacing a localStorage JWT that was exposed to XSS.
+- Backend-mediated Google sign-in (Authorization Code + PKCE), so no OAuth secret reaches the browser.
+- Layered Redis rate limiting, signed-URL image storage on S3/R2, and PDF export with Playwright and Chromium.` },
+  { hub: 'projects', title: 'pydantic-env-manager', summary: "An open-source Python package that keeps .env files in sync with typed settings.", url: 'https://pypi.org/project/pydantic-env-manager/', tags: ['Python', 'Pydantic v2', 'pytest', 'hatchling'],
+    body: `Configuration files tend to drift out of sync with the code. This package keeps \`.env.example\` and \`.env\` aligned with a Pydantic settings class, without overwriting values or exposing secrets.
 
-- Append-only, idempotent, atomic merges: no overwrites, no data loss.
-- CI-ready drift-check that exits non-zero without writing any file.` },
+- Append-only, idempotent, atomic merges, so existing values are never overwritten.
+- CI-friendly drift check that exits non-zero and writes nothing.` },
 
-  { hub: 'skills', title: 'Languages', summary: 'How I talk to computers', tags: ['Python', 'SQL'] },
-  { hub: 'skills', title: 'AI', summary: 'Giving software a brain', tags: ['LangChain', 'LangGraph', 'LangSmith', 'Azure OpenAI API', 'pgvector', 'MCP'] },
-  { hub: 'skills', title: 'Backend', summary: 'What I build services with', tags: ['FastAPI', 'Django', 'Django REST Framework', 'async I/O', 'REST API design', 'RBAC', 'OAuth2'] },
-  { hub: 'skills', title: 'Data & cloud', summary: 'Where data lives and how it travels', tags: ['Snowflake', 'Snowpark Container Services', 'PostgreSQL', 'Redis', 'dlt', 'Celery', 'SQLAlchemy', 'Alembic', 'Docker', 'Azure Container Apps', 'Azure Service Bus', 'Azure Blob Storage'] },
-  { hub: 'skills', title: 'Frontend', summary: 'Comfortable, not my main job', tags: ['React', 'Vue'] },
+  { hub: 'skills', title: 'Languages', summary: 'Core programming languages', tags: ['Python', 'SQL'] },
+  { hub: 'skills', title: 'AI', summary: 'LLM applications and agents', tags: ['LangChain', 'LangGraph', 'LangSmith', 'Azure OpenAI API', 'pgvector', 'MCP'] },
+  { hub: 'skills', title: 'Backend', summary: 'Services and APIs', tags: ['FastAPI', 'Django', 'Django REST Framework', 'Asynchronous I/O', 'REST API design', 'RBAC', 'OAuth2'] },
+  { hub: 'skills', title: 'Data & cloud', summary: 'Data platforms, pipelines and infrastructure', tags: ['Snowflake', 'Snowpark Container Services', 'PostgreSQL', 'Redis', 'dlt', 'Celery', 'SQLAlchemy', 'Alembic', 'Docker', 'Azure Container Apps', 'Azure Service Bus', 'Azure Blob Storage'] },
+  { hub: 'skills', title: 'Frontend', summary: 'Working knowledge', tags: ['React', 'Vue'] },
 
-  { hub: 'education', title: '9.54', summary: 'BTech, Computer Science & Engineering', body: 'Chandubhai S. Patel Institute of Technology · 2025 · CGPA' },
-  { hub: 'education', title: '500+', summary: 'Problems solved', body: 'CodeChef 2★ (1536) · LeetCode · CodeForces (1038)' },
-  { hub: 'education', title: '2023', summary: 'NPTEL certified', body: 'Data Structures & Algorithms using Python' },
+  { hub: 'education', title: '9.54', summary: 'B.Tech, Computer Science & Engineering', body: 'Chandubhai S. Patel Institute of Technology · 2025 · CGPA (out of 10)' },
+  { hub: 'education', title: '500+', summary: 'Competitive programming problems solved', body: 'CodeChef 2★ (1536) · LeetCode · Codeforces (1038)' },
+  { hub: 'education', title: '2023', summary: 'NPTEL certification', body: 'Data Structures and Algorithms using Python' },
 
   { hub: 'contact', title: 'Email', summary: 'yashuranparia136@gmail.com', url: 'mailto:yashuranparia136@gmail.com' },
   { hub: 'contact', title: 'LinkedIn', summary: 'in/yashuranparia', url: 'https://in.linkedin.com/in/yashuranparia' },

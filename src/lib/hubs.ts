@@ -2,13 +2,13 @@ import type { Hub, HubConfig } from '../db/schema';
 
 // Colours tint the particles while that section is on screen. Headings may wrap a word in *asterisks* to get the italic accent.
 export const DEFAULT_HUBS: Record<Hub, HubConfig> = {
-  about: { name: 'About', color: '#5fd0e6', blurb: 'Most of great software is *invisible*.' },
+  about: { name: 'About', color: '#5fd0e6', blurb: 'The best software is *invisible*.' },
   highlights: { name: 'Highlights', color: '#5fd0e6', blurb: 'Figures shown under the About text.' },
-  work: { name: 'Experience', color: '#6fd39a', blurb: "Where I've been *trusted* with real systems." },
+  work: { name: 'Experience', color: '#6fd39a', blurb: "Production systems I've been *trusted* with." },
   projects: { name: 'Projects', color: '#e07aa8', blurb: 'Things I made, *shipped* and put out there.' },
   skills: { name: 'Skills', color: '#e6b455', blurb: 'A growing *universe* of tools.' },
-  education: { name: 'Education', color: '#a98be6', blurb: 'Always *learning*.' },
-  contact: { name: 'Contact', color: '#f0a870', blurb: "Have an idea? *Let's build it.*" },
+  education: { name: 'Education', color: '#a98be6', blurb: 'Education and *credentials*.' },
+  contact: { name: 'Contact', color: '#f0a870', blurb: "Let's *work together*." },
 };
 
 /** Saved settings may predate a hub: fill the gaps from the defaults. */

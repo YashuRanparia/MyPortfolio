@@ -12,7 +12,7 @@ export function hueOf(hex: string): number {
   const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b);
   if (!d) return 30;
   const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return Math.round((h * 60 + 360) % 360);
+  return Math.round(h * 60 + 360) % 360;
 }
 
 export function startFx(cv: HTMLCanvasElement, root: HTMLElement, o: { word: string; cap: HTMLElement | null; prog: HTMLElement | null; cur: HTMLElement | null }): () => void {

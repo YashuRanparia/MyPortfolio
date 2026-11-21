@@ -7,8 +7,10 @@ import { NODES, SETTINGS } from './portfolio-content';
 
 // Titles and wording of the first starter content; --reseed-content only replaces a DB that still holds just these.
 const PLACEHOLDERS = ['Origin', 'Now', 'Project Alpha', 'Project Beta', 'Frontend', 'Backend', 'Email'];
-const OLD_BLURBS = new Set(['The person behind the stars.', 'Selected projects. Click a star to read the story behind it.', 'Tools I reach for, grouped by how I use them.', "Let's build something."]);
-const OLD_TAGLINE = 'drag to explore · click a star';
+const OLD_BLURBS = new Set(['The person behind the stars.', 'Selected projects. Click a star to read the story behind it.', 'Tools I reach for, grouped by how I use them.', "Let's build something.",
+  // previous Morph starter wording
+  'Most of great software is *invisible*.', "Where I've been *trusted* with real systems.", 'Always *learning*.', "Have an idea? *Let's build it.*"]);
+const OLD_TAGLINES = new Set(['drag to explore · click a star', 'I build the invisible parts of apps — the *secure*, *smart* and *reliable* parts — so everything you see just works.']);
 
 export type SeedResult = { status: 'seeded' | 'kept' | 'reseeded' | 'refused'; custom?: number };
 
@@ -32,7 +34,7 @@ export async function seedContent({ reseed = false, force = false } = {}): Promi
     const cur = await tx.query.settings.findFirst();
     const hubs = withDefaults(cur?.hubs);
     for (const h of Object.keys(hubs) as (keyof typeof hubs)[]) if (OLD_BLURBS.has(hubs[h].blurb)) hubs[h] = DEFAULT_HUBS[h];
-    const fresh = !cur?.tagline || cur.tagline === OLD_TAGLINE;
+    const fresh = !cur?.tagline || OLD_TAGLINES.has(cur.tagline);
     await tx.update(settings).set({ hubs, ...(fresh ? SETTINGS : { role: cur?.role || SETTINGS.role }) });
   });
   return { status: 'reseeded' };

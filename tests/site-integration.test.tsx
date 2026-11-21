@@ -29,7 +29,7 @@ describe('fresh install', () => {
   it('renders a complete page from just the starter content', async () => {
     await seedContent();
     const html = await visit();
-    for (const t of ['Yashu Ranparia', 'AI / Python Developer · India', 'Evergen IRM', 'SimShow Teams Bot', 'Biodhara', 'pydantic-env-manager', 'Languages', '9.54', 'NPTEL certified']) expect(html).toContain(t);
+    for (const t of ['Yashu Ranparia', 'AI / Python Developer · India', 'Evergen IRM', 'SimShow Teams Bot', 'Biodhara', 'pydantic-env-manager', 'Languages', '9.54', 'NPTEL certification']) expect(html).toContain(t);
     expect(html).toContain('<i>secure</i>'); // *asterisks* in the tagline become the italic accent
     expect(html).toContain('href="mailto:yashuranparia136@gmail.com"');
     expect(count(html, /class="mp-row[ "]/g)).toBe(3);

@@ -57,6 +57,7 @@ describe('hueOf', () => {
   it.each([['#ff0000', 0], ['#ffff00', 60], ['#00ff00', 120], ['#00ffff', 180], ['#0000ff', 240], ['#ff00ff', 300], ['#FF0000', 0], ['ff0000', 0]])('%s -> %i', (c, h) => expect(hueOf(c)).toBe(h));
   it.each(['', 'red', '#fff', '#12345', '#1234567', '#gggggg', '#ffcf6b ', undefined as never])('falls back to 30 for %j', (c) => expect(hueOf(c)).toBe(30));
   it('returns 30 for greys (no hue)', () => { expect(hueOf('#808080')).toBe(30); expect(hueOf('#000000')).toBe(30); expect(hueOf('#ffffff')).toBe(30); });
+  it('rounds just-below-360 hues back to 0', () => { expect(hueOf('#ff0001')).toBe(0); });
   it('is always within 0-359', () => { for (let i = 0; i < 200; i++) { const h = hueOf('#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0')); expect(h).toBeGreaterThanOrEqual(0); expect(h).toBeLessThan(360); } });
 });
 
