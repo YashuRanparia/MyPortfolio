@@ -1,4 +1,4 @@
-import { verify } from '@node-rs/argon2';
+import { verifyPassword as verify } from '../src/lib/password';
 import { asc, eq } from 'drizzle-orm';
 import { generateSync } from 'otplib';
 import { beforeEach, describe, expect, it } from 'vitest';

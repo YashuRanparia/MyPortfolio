@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "myportfolio",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-02",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      // Replace with the id printed by:
+      //   npx wrangler hyperdrive create myportfolio-db --connection-string="postgres://..."
+      "id": "00000000000000000000000000000000",
+      // Used by `wrangler dev` / `cf:preview`; production uses Hyperdrive instead.
+      "localConnectionString": "postgres://constellation:constellation@localhost:5433/constellation"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    // TODO: set to the real public origin (no trailing slash).
+    "SITE_URL": "https://your-domain.com"
+  }
+}

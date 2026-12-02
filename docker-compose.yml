@@ -1,5 +1,5 @@
 # `docker compose up --build` runs the whole stack (site + admin + Postgres).
-# Production deploys use Vercel + Neon instead; this is for local/self-hosted use.
+# Production deploys to Cloudflare Workers + Neon + Hyperdrive; this is for local/self-hosted use.
 services:
   db:
     image: postgres:16-alpine

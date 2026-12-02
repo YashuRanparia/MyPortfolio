@@ -2,7 +2,7 @@
 // Safe to re-run: existing admin password is reset only with --reset-admin; content is seeded only if empty.
 // --reseed-content replaces the old placeholder content with the Morph starter content (refuses if you wrote
 // content yourself, unless --force).
-import { hash } from '@node-rs/argon2';
+import { hashPassword } from '../src/lib/password';
 import { db } from '../src/db';
 import { admins } from '../src/db/schema';
 import { seedContent } from './seed-content';
@@ -10,7 +10,7 @@ import { seedContent } from './seed-content';
 const email = process.env.ADMIN_EMAIL?.trim().toLowerCase(), password = process.env.ADMIN_PASSWORD;
 if (!email || !password || password.length < 12) throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD (12+ chars) first');
 
-const passwordHash = await hash(password);
+const passwordHash = await hashPassword(password);
 if (process.argv.includes('--reset-admin')) {
   await db.insert(admins).values({ email, passwordHash }).onConflictDoUpdate({ target: admins.email, set: { passwordHash, totpSecret: null, totpEnabled: false } });
 } else {

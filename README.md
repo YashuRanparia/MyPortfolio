@@ -2,7 +2,7 @@
 
 Interactive particle portfolio: every section is content in Postgres, edited from a protected `/admin` that shares the site's design. The home page is the "Morph" design: one canvas of particles that re-forms into a new shape per section.
 
-**Stack:** Next.js 15 (App Router) · Postgres + Drizzle · argon2 + signed httpOnly session cookie · optional TOTP 2FA · Cloudinary uploads.
+**Stack:** Next.js 15 (App Router) · Cloudflare Workers (OpenNext) · Postgres + Drizzle (Neon + Hyperdrive) · argon2id (pure JS) + signed httpOnly session cookie · optional TOTP 2FA · Cloudinary uploads.
 
 ## Run locally
 ```bash
@@ -28,7 +28,7 @@ npm run typecheck   # tsc
 npm test            # vitest: session tokens, 2FA codes, markdown safety, admin middleware
 npm run smoke       # black-box checks against a running build (BASE=http://localhost:3000)
 ```
-Run all three before deploying. CI is not set up yet.
+Run all three before deploying. CI is not set up yet. Tests need Node 24 (`npx -y node@24 node_modules/vitest/vitest.mjs run`) because jsdom 31 and undici require newer Node releases; the app itself builds on Node 22.22+.
 
 ## SEO and operations
 - Set `SITE_URL` (e.g. `https://you.dev`) so canonical links, the sitemap and social cards use your real origin. Edit your **tagline** in Settings: it becomes the meta description.
@@ -37,12 +37,29 @@ Run all three before deploying. CI is not set up yet.
 - The public page sends `s-maxage=30`, so CDN-served visitors see admin edits within about 30 seconds.
 - Not done: a Content-Security-Policy (needs per-request nonces with Next's inline scripts).
 
-## Free deployment
-1. **Neon** (free Postgres): create a project, copy the *pooled* connection string.
-2. **Cloudinary** (free): copy cloud name, API key and secret.
-3. **Vercel** (free Hobby): import this repo; set env vars `DATABASE_URL`, `SESSION_SECRET` (`openssl rand -base64 48`), `CLOUDINARY_*`.
-4. From your machine, with the Neon `DATABASE_URL` and `ADMIN_*` in `.env.local`: `npm run db:push && npm run seed`.
-5. Visit `https://<your-app>/admin`.
+## Deploy to Cloudflare Workers
+
+The app runs as a single Worker (SSR + static assets) via the OpenNext Cloudflare adapter. Workers **Paid** is required: argon2id uses roughly 0.4s of CPU per login, well over the Free plan's 10ms limit.
+
+1. **Neon** — create a Postgres project and copy the **direct** (non-`-pooler`) connection string. Hyperdrive does the pooling; pointing Hyperdrive at Neon's pooled endpoint can exhaust connections.
+2. **Cloudinary** — copy cloud name, API key and secret.
+3. **Hyperdrive** — create a config and put its id into `wrangler.jsonc` (`hyperdrive[0].id`):
+   ```bash
+   npx wrangler hyperdrive create myportfolio-db --connection-string="postgres://..."
+   ```
+4. **Secrets** — the user-supplied values are Worker secrets, not build vars:
+   ```bash
+   npx wrangler secret put SESSION_SECRET        # openssl rand -base64 48
+   npx wrangler secret put CLOUDINARY_CLOUD_NAME
+   npx wrangler secret put CLOUDINARY_API_KEY
+   npx wrangler secret put CLOUDINARY_API_SECRET
+   npx wrangler secret put LLM_API_KEY           # optional
+   ```
+   Set the public origin (no trailing slash) in `wrangler.jsonc` → `vars.SITE_URL`.
+5. **Schema + admin** — from your machine, with the Neon `DATABASE_URL` and `ADMIN_*` in `.env.local`: `npm run db:push && npm run seed`.
+6. **Deploy** — `npm run cf:build && npx wrangler deploy` (or `npm run cf:deploy`). For local Worker preview use `npm run cf:preview` after creating `.dev.vars` (see `.dev.vars.example`).
+
+Cloudflare **Workers Builds** settings: build command `npm run cf:build`, deploy command `npx wrangler deploy`, preview `npx wrangler versions upload`, root `/`, `NODE_VERSION=22`.
 
 Lost your password or 2FA device: `npm run seed -- --reset-admin` with a new `ADMIN_PASSWORD`.
 
@@ -60,7 +77,7 @@ Works with any OpenAI-compatible provider that has a free tier: default is **Gro
 
 ## Security model
 - No signup route; the single admin is created by the seed script.
-- Passwords: argon2id. Login is rate-limited (5 failures / 15 min per IP+email) and timing-equalised for unknown emails.
+- Passwords: argon2id (pure JavaScript, works inside the Workers runtime). Login is rate-limited (5 failures / 15 min per IP+email) and timing-equalised for unknown emails.
 - Session: HS256 JWT in an `httpOnly`, `SameSite=Strict`, `__Host-` (prod) cookie, 12h. Changing the password or "Sign out everywhere" bumps `session_version`, invalidating all other tokens.
 - Middleware blocks `/admin/*` and `/api/admin/*` without a valid token; every admin page and server action re-checks against the DB (`requireAdmin`).
 - Admin-entered content is rendered as React text (no `dangerouslySetInnerHTML`); links are limited to `http(s)`/`mailto`.

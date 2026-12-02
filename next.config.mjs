@@ -5,7 +5,8 @@ const headers = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
 ];
 export default {
-  serverExternalPackages: ['@node-rs/argon2'],
+  // postgres.js must stay external: bundling breaks its internal relative imports under esbuild.
+  serverExternalPackages: ['postgres'],
   images: { remotePatterns: [{ protocol: 'https', hostname: 'res.cloudinary.com' }] },
   async headers() {
     return [

@@ -1,0 +1,4 @@
+# Local `wrangler dev` / `npm run cf:preview` only.
+# Deployed secrets go through `wrangler secret put` (see README).
+NEXTJS_ENV=development
+SESSION_SECRET=dev-secret-dev-secret-dev-secret-123

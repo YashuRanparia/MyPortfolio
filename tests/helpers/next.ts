@@ -1,4 +1,4 @@
-import { hash } from '@node-rs/argon2';
+import { hashPassword as hash } from '../../src/lib/password';
 import { SignJWT } from 'jose';
 import { db } from '../../src/db';
 import { admins } from '../../src/db/schema';

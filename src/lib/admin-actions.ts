@@ -2,7 +2,7 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { hash, verify } from '@node-rs/argon2';
+import { hashPassword, verifyPassword } from './password';
 import { z } from 'zod';
 import { db } from '../db';
 import { admins, auditLog, HUBS, nodes, settings } from '../db/schema';
@@ -110,8 +110,8 @@ export async function changePassword(_: Msg, form: FormData): Promise<Msg> {
   const admin = await requireAdmin();
   const next = String(form.get('next') ?? '');
   if (next.length < 12) return { err: 'New password must be at least 12 characters.' };
-  if (!(await verify(admin.passwordHash, String(form.get('current') ?? '')))) return { err: 'Current password is wrong.' };
-  const [row] = await db.update(admins).set({ passwordHash: await hash(next), sessionVersion: sql`${admins.sessionVersion} + 1` })
+  if (!(await verifyPassword(admin.passwordHash, String(form.get('current') ?? '')))) return { err: 'Current password is wrong.' };
+  const [row] = await db.update(admins).set({ passwordHash: await hashPassword(next), sessionVersion: sql`${admins.sessionVersion} + 1` })
     .where(eq(admins.id, admin.id)).returning();
   await audit('password.change');
   await startSession(row.id, row.sessionVersion); // keep this device, drop every other session
@@ -143,7 +143,7 @@ export async function confirmTotp(_: Msg, form: FormData): Promise<Msg> {
 
 export async function disableTotp(_: Msg, form: FormData): Promise<Msg> {
   const admin = await requireAdmin();
-  if (!(await verify(admin.passwordHash, String(form.get('password') ?? '')))) return { err: 'Password is wrong.' };
+  if (!(await verifyPassword(admin.passwordHash, String(form.get('password') ?? '')))) return { err: 'Password is wrong.' };
   await db.update(admins).set({ totpSecret: null, totpEnabled: false }).where(eq(admins.id, admin.id));
   await audit('2fa.disable');
   revalidatePath('/admin/security');
