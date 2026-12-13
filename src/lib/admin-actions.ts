@@ -2,12 +2,12 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { hashPassword, verifyPassword } from './password';
 import { z } from 'zod';
 import { db } from '../db';
 import { admins, auditLog, HUBS, nodes, settings } from '../db/schema';
 import { requireAdmin } from './auth';
-import { endSession, startSession } from './session';
+import { verifyAdminPassword } from './env-auth';
+import { endSession } from './session';
 import { checkCode, newSecret } from './totp';
 
 const audit = (action: string, detail = '') => db.insert(auditLog).values({ action, detail });
@@ -106,18 +106,6 @@ export async function saveSettings(form: FormData) {
 // ---- security ----
 export type Msg = { ok?: string; err?: string } | null;
 
-export async function changePassword(_: Msg, form: FormData): Promise<Msg> {
-  const admin = await requireAdmin();
-  const next = String(form.get('next') ?? '');
-  if (next.length < 12) return { err: 'New password must be at least 12 characters.' };
-  if (!(await verifyPassword(admin.passwordHash, String(form.get('current') ?? '')))) return { err: 'Current password is wrong.' };
-  const [row] = await db.update(admins).set({ passwordHash: await hashPassword(next), sessionVersion: sql`${admins.sessionVersion} + 1` })
-    .where(eq(admins.id, admin.id)).returning();
-  await audit('password.change');
-  await startSession(row.id, row.sessionVersion); // keep this device, drop every other session
-  return { ok: 'Password changed. Other sessions were signed out.' };
-}
-
 export async function signOutEverywhere() {
   const admin = await requireAdmin();
   await db.update(admins).set({ sessionVersion: sql`${admins.sessionVersion} + 1` }).where(eq(admins.id, admin.id));
@@ -143,7 +131,7 @@ export async function confirmTotp(_: Msg, form: FormData): Promise<Msg> {
 
 export async function disableTotp(_: Msg, form: FormData): Promise<Msg> {
   const admin = await requireAdmin();
-  if (!(await verifyPassword(admin.passwordHash, String(form.get('password') ?? '')))) return { err: 'Password is wrong.' };
+  if (!verifyAdminPassword(String(form.get('password') ?? ''))) return { err: 'Password is wrong.' };
   await db.update(admins).set({ totpSecret: null, totpEnabled: false }).where(eq(admins.id, admin.id));
   await audit('2fa.disable');
   revalidatePath('/admin/security');

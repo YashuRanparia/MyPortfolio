@@ -1,20 +1,23 @@
-// Creates the admin account (from ADMIN_EMAIL / ADMIN_PASSWORD) and starter content on a fresh DB.
-// Safe to re-run: existing admin password is reset only with --reset-admin; content is seeded only if empty.
+// Creates the admin row (2FA state + session version) and starter content on a fresh DB.
+// Credentials themselves come from ADMIN_EMAIL / ADMIN_PASSWORD at runtime, not from this table.
+// Safe to re-run: --reset-admin clears 2FA and signs out every session; content is seeded only if empty.
 // --reseed-content replaces the old placeholder content with the Morph starter content (refuses if you wrote
 // content yourself, unless --force).
-import { hashPassword } from '../src/lib/password';
+import { sql } from 'drizzle-orm';
 import { db } from '../src/db';
 import { admins } from '../src/db/schema';
 import { seedContent } from './seed-content';
 
-const email = process.env.ADMIN_EMAIL?.trim().toLowerCase(), password = process.env.ADMIN_PASSWORD;
-if (!email || !password || password.length < 12) throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD (12+ chars) first');
+const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+if (!email) throw new Error('Set ADMIN_EMAIL first (ADMIN_PASSWORD is also needed at runtime)');
 
-const passwordHash = await hashPassword(password);
 if (process.argv.includes('--reset-admin')) {
-  await db.insert(admins).values({ email, passwordHash }).onConflictDoUpdate({ target: admins.email, set: { passwordHash, totpSecret: null, totpEnabled: false } });
+  await db.insert(admins).values({ email }).onConflictDoUpdate({
+    target: admins.email,
+    set: { totpSecret: null, totpEnabled: false, sessionVersion: sql`${admins.sessionVersion} + 1` },
+  });
 } else {
-  await db.insert(admins).values({ email, passwordHash }).onConflictDoNothing();
+  await db.insert(admins).values({ email }).onConflictDoNothing();
 }
 
 const r = await seedContent({ reseed: process.argv.includes('--reseed-content'), force: process.argv.includes('--force') });

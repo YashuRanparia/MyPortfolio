@@ -210,11 +210,12 @@ describe('admin security page', () => {
     expect(html).toContain('Disable 2FA');
     expect(html).not.toContain(secret);
   });
-  it('always shows the password and sign-out-everywhere sections', async () => {
+  it('shows sign-out-everywhere and env-managed credentials, with no password form', async () => {
     await signIn();
     const html = renderToStaticMarkup(await Security());
-    expect(html).toContain('Change password');
     expect(html).toContain('Sign out everywhere');
+    expect(html).toContain('ADMIN_PASSWORD');
+    expect(html).not.toContain('Change password');
   });
 });
 

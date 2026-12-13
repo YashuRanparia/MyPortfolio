@@ -1,6 +1,6 @@
 import { requireAdmin } from '../../../lib/auth';
 import { qrFor } from '../../../lib/totp';
-import { beginTotp, changePassword, confirmTotp, disableTotp, signOutEverywhere } from '../../../lib/admin-actions';
+import { beginTotp, confirmTotp, disableTotp, signOutEverywhere } from '../../../lib/admin-actions';
 import { MsgForm } from './forms';
 
 export default async function Security() {
@@ -9,12 +9,7 @@ export default async function Security() {
   return (
     <>
       <h1>Security</h1>
-      <section className="card"><h2>Password</h2>
-        <MsgForm action={changePassword} submit="Change password">
-          <label>Current password<input name="current" type="password" autoComplete="current-password" required /></label>
-          <label>New password <small>(12+ characters)</small><input name="next" type="password" autoComplete="new-password" minLength={12} required /></label>
-        </MsgForm>
-      </section>
+      <p className="hint">Your email and password come from the <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD</code> environment variables. Change them in your hosting dashboard, then redeploy/restart.</p>
       <section className="card"><h2>Two-factor authentication</h2>
         {admin.totpEnabled ? (
           <MsgForm action={disableTotp} submit="Disable 2FA"><p>2FA is on.</p>

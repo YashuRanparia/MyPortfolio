@@ -1,16 +1,13 @@
-import { verifyPassword as verify } from '../src/lib/password';
 import { asc, eq } from 'drizzle-orm';
 import { generateSync } from 'otplib';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '../src/db';
 import { admins, auditLog, nodes, settings } from '../src/db/schema';
 import {
-  beginTotp, changePassword, confirmTotp, deleteNode, disableTotp, logout, moveNode, reorderNodes,
+  beginTotp, confirmTotp, deleteNode, disableTotp, logout, moveNode, reorderNodes,
   saveNode, saveSettings, signOutEverywhere,
 } from '../src/lib/admin-actions';
 import { DEFAULT_HUBS } from '../src/lib/hubs';
-import { requireAdmin } from '../src/lib/auth';
-import { verifyToken } from '../src/lib/session';
 import { newSecret } from '../src/lib/totp';
 import { PASSWORD, form, jar, redirectOf, resetNext, revalidated, signIn } from './helpers/next';
 import { resetDb } from './helpers/testdb';
@@ -30,7 +27,6 @@ describe('authorization: every action requires a signed-in admin', () => {
     ['moveNode', () => moveNode(form({ id: 1, dir: 'up' }))],
     ['reorderNodes', () => reorderNodes('work', [1])],
     ['saveSettings', () => saveSettings(form({}))],
-    ['changePassword', () => changePassword(null, form({}))],
     ['signOutEverywhere', () => signOutEverywhere()],
     ['beginTotp', () => beginTotp()],
     ['confirmTotp', () => confirmTotp(null, form({}))],
@@ -225,37 +221,6 @@ describe('saveSettings', () => {
   ])('rejects %s', async (_n, over) => {
     await expect(saveSettings(fields(over))).rejects.toThrow();
     expect(await db.select().from(settings)).toHaveLength(0);
-  });
-});
-
-describe('changePassword', () => {
-  const NEW = 'a-brand-new-password';
-  it('rejects a short new password before checking the old one', async () => {
-    await signIn();
-    expect(await changePassword(null, form({ current: 'whatever', next: 'short' }))).toEqual({ err: 'New password must be at least 12 characters.' });
-  });
-  it('rejects a wrong current password and leaves the hash alone', async () => {
-    const a = await signIn();
-    expect(await changePassword(null, form({ current: 'wrong-wrong-wrong', next: NEW }))).toEqual({ err: 'Current password is wrong.' });
-    expect((await db.select().from(admins).where(eq(admins.id, a.id)))[0].passwordHash).toBe(a.passwordHash);
-  });
-  it('changes the password, bumps the session version, audits, and keeps this device signed in', async () => {
-    const a = await signIn();
-    const oldCookie = jar.get('sid')!.value;
-    expect(await changePassword(null, form({ current: PASSWORD, next: NEW }))).toEqual({ ok: 'Password changed. Other sessions were signed out.' });
-    const row = (await db.select().from(admins).where(eq(admins.id, a.id)))[0];
-    expect(await verify(row.passwordHash, NEW)).toBe(true);
-    expect(await verify(row.passwordHash, PASSWORD)).toBe(false);
-    expect(row.sessionVersion).toBe(1);
-    expect(await actions()).toContain('password.change');
-    expect(await verifyToken(jar.get('sid')!.value)).toEqual({ sub: String(a.id), v: 1 });
-    expect((await requireAdmin()).id).toBe(a.id); // this device still works…
-    jar.set('sid', { value: oldCookie });
-    expect(await redirectOf(requireAdmin())).toBe('/admin/login'); // …the old token does not
-  });
-  it('treats missing form fields as an error, not a crash', async () => {
-    await signIn();
-    expect(await changePassword(null, form({}))).toMatchObject({ err: expect.any(String) });
   });
 });
 

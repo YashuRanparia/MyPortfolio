@@ -4,14 +4,14 @@ import { pgTable, serial, text, boolean, integer, timestamp, jsonb } from 'drizz
 export const HUBS = ['about', 'highlights', 'work', 'projects', 'skills', 'education', 'contact'] as const;
 export type Hub = (typeof HUBS)[number];
 
-// Single admin account, created by `npm run seed`. No public signup.
+// Single admin account. Credentials live in ADMIN_EMAIL / ADMIN_PASSWORD env vars; this row only
+// stores 2FA state and the session version. No public signup.
 export const admins = pgTable('admins', {
   id: serial('id').primaryKey(),
   email: text('email').notNull().unique(),
-  passwordHash: text('password_hash').notNull(),
   totpSecret: text('totp_secret'),
   totpEnabled: boolean('totp_enabled').notNull().default(false),
-  // bumped on password change / logout-everywhere so old session tokens die
+  // bumped on logout-everywhere so old session tokens die
   sessionVersion: integer('session_version').notNull().default(0),
 });
 

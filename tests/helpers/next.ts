@@ -1,4 +1,3 @@
-import { hashPassword as hash } from '../../src/lib/password';
 import { SignJWT } from 'jose';
 import { db } from '../../src/db';
 import { admins } from '../../src/db/schema';
@@ -38,7 +37,7 @@ export const PASSWORD = 'correct-horse-battery';
 const key = () => new TextEncoder().encode(process.env.SESSION_SECRET);
 
 export async function seedAdmin(over: Partial<typeof admins.$inferInsert> = {}) {
-  const [row] = await db.insert(admins).values({ email: 'admin@example.com', passwordHash: await hash(PASSWORD), ...over }).returning();
+  const [row] = await db.insert(admins).values({ email: 'admin@example.com', ...over }).returning();
   return row;
 }
 

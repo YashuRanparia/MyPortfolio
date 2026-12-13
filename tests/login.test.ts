@@ -1,9 +1,9 @@
 import { eq } from 'drizzle-orm';
 import { generateSync } from 'otplib';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { login } from '../src/app/admin/login/actions';
 import { db } from '../src/db';
-import { auditLog, loginAttempts } from '../src/db/schema';
+import { admins, auditLog, loginAttempts } from '../src/db/schema';
 import { newSecret } from '../src/lib/totp';
 import { verifyToken } from '../src/lib/session';
 import { PASSWORD, form, jar, redirectOf, reqHeaders, resetNext, seedAdmin } from './helpers/next';
@@ -13,8 +13,20 @@ const creds = (over: Record<string, string> = {}) => form({ email: 'admin@exampl
 const attempts = (key = 'local|admin@example.com') => db.select().from(loginAttempts).where(eq(loginAttempts.key, key));
 
 beforeEach(async () => { resetNext(); await resetDb(db); });
+afterEach(() => vi.unstubAllEnvs());
 
 describe('login', () => {
+  it('creates the admin row on first login when the database has none', async () => {
+    expect(await redirectOf(login(null, creds()))).toBe('/admin');
+    const [row] = await db.select().from(admins);
+    expect(row.email).toBe('admin@example.com');
+  });
+  it('fails closed when ADMIN_EMAIL / ADMIN_PASSWORD are missing', async () => {
+    vi.stubEnv('ADMIN_EMAIL', '');
+    vi.stubEnv('ADMIN_PASSWORD', '');
+    expect(await login(null, creds())).toBe('Invalid email or password.');
+    expect(await db.select().from(admins)).toHaveLength(0);
+  });
   it('signs in with correct credentials: redirects to /admin and sets a session cookie', async () => {
     const a = await seedAdmin();
     expect(await redirectOf(login(null, creds()))).toBe('/admin');

@@ -2,3 +2,6 @@
 # Deployed secrets go through `wrangler secret put` (see README).
 NEXTJS_ENV=development
 SESSION_SECRET=dev-secret-dev-secret-dev-secret-123
+# Admin login for local `wrangler dev` preview
+ADMIN_EMAIL=you@example.com
+ADMIN_PASSWORD=dev-password-change-me
